@@ -94,7 +94,7 @@ function BuildPageHtml(project, previous, next){
 
 // Picks the color of the dot beside the status: finished, cancelled, or still in progress
 function StatusKind(status){
-    if (status === 'Complete') return 'done';
+    if (status === 'Complete' || status === 'Released') return 'done';
     if (status === 'Cancelled') return 'cancelled';
     return 'active';
 }
@@ -131,7 +131,7 @@ function BuildMediaHtml(source, label, isMain){
     } else if (source.video){
         return isMain
             ? `<video class="pd-video" src="${source.video}" muted loop playsinline autoplay></video>`
-            : `<video class="pd-video" data-src="${source.video}" controls muted loop playsinline preload="none"></video>`;
+            : `<video class="pd-video${source.portrait ? ' pd-video--portrait' : ''}" data-src="${source.video}" controls muted loop playsinline preload="none"></video>`;
     } else if (source.picture){
         return `<img class="pd-image" src="${source.picture}" alt="${label}" loading="${isMain ? 'eager' : 'lazy'}">`;
     }

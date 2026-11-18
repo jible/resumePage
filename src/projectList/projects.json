@@ -21,12 +21,12 @@
         "skills": "C#, Unity, Steamworks API, Steam Workshop, Debugging, State Based System Design",
         "about": [
             "A 3D tile-based puzzle game where the player places conveyor belts to direct sushi to customers.",
-            "Built in Unity with the intent to publish before the end of 2026"
+            "Built in Unity at Kesteloot Games, an indie studio, with the intent to publish before the end of 2026"
         ],
         "contribution": [
             "I created a state-based structure for the play scene so we could easily add new features with predictable interactions with other features",
-            "I built an extensible undo-redo system that leverages my state-structure by serializing the play state before and after a state action takes place.",
-            "I implemented the Steam API and used it to add achievements and custom level sharing via the Steam Workshop."
+            "I designed and built an extensible undo-redo system that leverages my state-structure by serializing the play state before and after a state action takes place.",
+            "I implemented the Steam API and used it to add achievements and the Level Exchange, which lets players share custom levels via the Steam Workshop."
         ],
         "highlights": {
             "Play Scene State Based Architecture": {
@@ -37,13 +37,31 @@
             },
             "Undo/Redo System": {
                 "text":[
-                    "After completing the play scene refactor, I was in charge of implementing the undo and redo feature for the play scene. This proved to be an easy task after my refactor. I added a property to each play scene state to flag if it was an undo/redo action. For example, pressing the play button does not modify the world state, so it is not flagged as an undo/redo action, but drawing conveyor belts does. If a state is flagged as an action, the state machine notifies the Event Stack (undo/redo system) to serialize the board state at the start of the event and at the end of the event. Then the tiles that changed are pushed to the event stack. When the action is undone, its event is popped off the Event Stack (and pushed to the redo stack) and it sets the tiles that were changed to their original state. If the action is redone, it's popped off the redo stack and back onto the undo stack. And its modified state is applied."
+                    "After completing the play scene refactor, I was in charge of designing and implementing the undo and redo feature for the play scene, so players could more easily edit the puzzle board state. This proved to be an easy task after my refactor. I added a property to each play scene state to flag if it was an undo/redo action. For example, pressing the play button does not modify the world state, so it is not flagged as an undo/redo action, but drawing conveyor belts does. If a state is flagged as an action, the state machine notifies the Event Stack (undo/redo system) to serialize the board state at the start of the event and at the end of the event. Then the tiles that changed are pushed to the event stack. When the action is undone, its event is popped off the Event Stack (and pushed to the redo stack) and it sets the tiles that were changed to their original state. If the action is redone, it's popped off the redo stack and back onto the undo stack. And its modified state is applied."
                 ],
                 "video" :"./images/sampleGames/hardToConveyUndoRedo.mp4"
             },
             "A* Path Maker" : {
                 "video":"images/sampleGames/hardToConveyAStar.mp4",
                 "text" :["I proposed a smart conveyor belt placing mode that uses A* path finding to draw the shortest uninterrupted line between where the player started drawing and their current mouse position. After getting approval from my team lead, I prototyped and implemented it. I added several quality of life features, like drawing to the closest accessible tile if the mouse wasn't on a valid tile."]
+            },
+            "Smart Conveyor Belt Drawing": {
+                "text":[
+                    "While playtesting and QA testing our game, we found tons of small issues with path drawing that resulted in unintended outputs.",
+                    "The first and simplest issue was that frame drops or rapid mouse movement would leave gaps in the drawing. When I joined the project, the drawing tool would just draw on whatever tile the player was hovering. I modified it to interpolate between the previous and current tile positions, so the game connects the tile the player last hovered to the tile they are currently hovering. That way, even fast movements make complete drawings. This proved to be extremely important early in development, as we faced several frame rate issues while experimenting with our shaders. My team lead called the fix out as a significant improvement to the game's feel.",
+                    "Next, I noticed that some players would accidentally draw onto the wrong tile. I found several contributing factors. Many players use a trackpad, which makes mistakes easy. The game also sits at an angle, so players are effectively drawing onto slanted diamonds instead of squares, which makes it easy to slip into the wrong tile.",
+                    "The first small fix for this was adding a deadzone between the tiles. Players no longer draw onto a tile if their mouse only passes over its edge.",
+                    "The more interesting change was making the drawing automatically path around obstacles. I detect when a player drags over a populated tile and then onto an unpopulated one, and reroute the belt around the obstacle using my A* algorithm.",
+                    "This felt like such a clever design that our team made a short about it, which you can watch here."
+                ],
+                "video": "images/sampleGames/hardToConveySmartConveyor.mp4",
+                "portrait": true
+            },
+            "Level Exchange (Steam Workshop)": {
+                "text":[
+                    "I designed and implemented the Level Exchange, our custom level editor's sharing feature, using the Steamworks API to implement Steam Workshop functionality. The goal was to let players create, browse, and upload their own levels with minimal friction.",
+                    "I saw the feature through to completion, designing both the backend storage and the UI. I built a system for storing and accessing custom level files locally, and the Custom Level Scene with its own prototype UI, where players can play levels they've created or downloaded, edit them, or upload them to the Steam Workshop."
+                ]
             }
         }
         
@@ -122,6 +140,44 @@
                     "You can watch <a href= \"https://www.youtube.com/watch?v=umgpTLa830k\" target =\"_blank\">this video</a> and <a href= \"https://youtu.be/azvl7-OCtQY\" target =\"_blank\">this video</a> to see how my hitbox editor works."
                 ],
                 "video" : "./images/sampleGames/hitboxEditor.mp4" 
+            }
+        }
+    },
+    {
+        "id": "colony-19",
+        "mainVideo": "images/sampleGames/overview/colony-19.mp4",
+        "splashGif": "images/placeholder.gif",
+        "tagline": "VR horror climbing game",
+        "role": "Enemy AI Programmer",
+        "stat": "Team of 14",
+        "status": "Released",
+        "theme": {
+            "bgTop": "#050607",
+            "bgBottom": "#1c2426",
+            "accent": "#b8e0d8",
+            "headingShadow": "#3f6b66",
+            "panel": "#e8eeec"
+        },
+        "name": "Colony 19",
+        "titleImage": "images/sampleGames/titles/colony19.jpg",
+        "links": [
+            { "title": "Steam Page", "url": "https://store.steampowered.com/app/3674970/Colony_19/" }
+        ],
+        "skills": "C#, Unity, VR, NavMesh Pathfinding, State Based Enemy AI",
+        "about": [
+            "A VR horror climbing game built in Unity, released on Steam.",
+            "After my capstone project was cancelled, I wanted to contribute to a released title, so I joined this team."
+        ],
+        "contribution": [
+            "I built the enemy state machine and set up its pathfinding with Unity's NavMesh.",
+            "I baked and tuned the NavMesh for both the vent enemy and the water enemy."
+        ],
+        "highlights": {
+            "Vent Enemy State Machine and Pathfinding": {
+                "text": [
+                    "I set up the state machine and NavMesh pathfinding for the enemy that lives in the vent area. The tight, twisting vents made this the trickiest part. It took a fair amount of testing and tinkering to bake the NavMesh correctly so the enemy wouldn't get stuck on corners as it patrolled the vents."
+                ],
+                "video": "images/sampleGames/colony19Enemy.mp4"
             }
         }
     },

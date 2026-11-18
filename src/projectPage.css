@@ -82,6 +82,12 @@ body.project-page{
     background-color: #000;
 }
 .pd-video{ object-fit: contain; }
+/* Vertical clips (phone-style shorts): keep them tall instead of letterboxed into a 16:9 box */
+.pd-video--portrait{
+    aspect-ratio: 9 / 16;
+    width: min(100%, 360px);
+    margin: 0 auto;
+}
 .pd-image{ display: block; width: 100%; height: auto; }
 
 /* Title, tagline, links */
