@@ -6,12 +6,12 @@ import { elementTypes } from "./islandTypes.js";
 const animHolder = document.createElement("style");
 
 document.head.appendChild(animHolder);
+let spriteAnimationCount = 0;
 export class IslandElement {
-    constructor(type, left, top, id) {
+    constructor(type, left, top) {
         this.type = elementTypes.get(type);
         this.left = left;
         this.top = top;
-        this.id = id;
         this.create();
     }
 
@@ -26,71 +26,53 @@ export class IslandElement {
     }
 
     caclAnimPercent() {
-        const { left, top } = this;
-        const x = left - 50;
-        const y = top - 50;
+        const x = this.left - 50;
+        const y = this.top - 50;
         const radius = Math.sqrt((x ** 2) + (y ** 2));
-        
-        this.angle = calculateAngleFixedA({ x, y }, radius) || 0;
-        this.startingPercent = 100 * (this.angle / 360);
-        this.startingZ = heightToZindex(y);
-        this.topPercent = this.calcNeededPercent(100);
-        this.topZ = heightToZindex(radius);
-        this.botPercent = this.calcNeededPercent(50);
-        this.bottomZ = heightToZindex(-radius);
-        
-        this.createZAnims();
+        const angle = calculateAngleFixedA({ x, y }, radius) || 0;
+
+        // Every element shares the same depth/sprite keyframes. A negative animation-delay
+        // (--phase-delay in title.css) starts each one partway through the cycle, according
+        // to where it sits on the island.
+        this.setStyle(this.offsetRotation, {
+            '--phase': angle / 360,
+            '--z-front': heightToZindex(radius),
+            '--z-back': heightToZindex(-radius),
+        });
+
         this.createSpriteAnims();
     }
 
     createSpriteAnims(){
-        if (!this.type.animation)return
-        if (this.type.animation == "rotate"){
+        if (this.type.animation !== "rotate") return;
+
+        // One keyframe set per element type, shared by every element of that type.
+        if (!this.type.spriteAnimation) {
+            const frameCount = this.type.imgSrc.length;
             // Preload every frame so the CSS keyframe animation never steps to a
             // background-image the browser hasn't fetched yet (causes a blank flash).
             this.type.imgSrc.forEach((src) => {
                 new Image().src = src;
             });
 
-            // Stores what part (in percents) of the animation each sprite is set at
-            let framePercents = [];
-            let frames = []
-
-            for (let i = 0; i < this.type.imgSrc.length; i++){
-                let framePercent = (((100/(this.type.imgSrc.length) ) * (i)) +  (100/ (this.type.imgSrc.length * 2)))% 100 
-
-                frames.push(
-                    {
-                        percent: this.calcNeededPercent(framePercent),
-                        src: this.type.imgSrc[i]
-                    } 
-                )
-                
-            }
-
-            const animationName = `updateSprite${this.id}`;
-            let keyframes = `@keyframes ${animationName} {`
-    
-            keyframes += `0% { background-image: url(${this.type.imgSrc[this.type.imgSrc.length - 1]})}`
-            for (let i of frames){
-                if (i.percent !== 0 && i.percent !== 100){
-                    keyframes += `${i.percent}% { background-image: url(${i.src}) }`
-                }
-            }
-            keyframes += `100% { background-image: url(${this.type.imgSrc[this.type.imgSrc.length - 1]})}}`
+            const animationName = `updateSprite${spriteAnimationCount++}`;
+            const lastFrame = this.type.imgSrc[frameCount - 1];
+            // Each frame is centered on its slice of the rotation, so frame i starts half a
+            // slice before its center. Before frame 0 begins, the last frame is still showing.
+            let keyframes = `@keyframes ${animationName} { 0% { background-image: url(${lastFrame}) }`;
+            this.type.imgSrc.forEach((src, i) => {
+                const percent = (100 / frameCount) * i + 100 / (frameCount * 2);
+                keyframes += ` ${percent}% { background-image: url(${src}) }`;
+            });
+            keyframes += ` 100% { background-image: url(${lastFrame}) } }`;
             createAnimation(keyframes);
-            this.orbitingObject.style.animation = `${animationName} var(--spin-time)  steps(1) infinite`
-            // Return the div
-            return this.orbitingObject;
+            this.type.spriteAnimation = animationName;
         }
-        
-        
-    }
 
-
-
-    calcNeededPercent(wantedPercent){
-        return ( 100 + wantedPercent - this.startingPercent) % 100
+        this.setStyle(this.orbitingObject, {
+            animation: `${this.type.spriteAnimation} var(--spin-time) steps(1) infinite`,
+            animationDelay: 'var(--phase-delay)',
+        });
     }
 
     createOffsetRotation() {
@@ -130,21 +112,12 @@ export class IslandElement {
 
     setStyle(element, styles) {
         Object.keys(styles).forEach(property => {
-            element.style[property] = styles[property];
+            if (property.startsWith('--')) {
+                element.style.setProperty(property, styles[property]);
+            } else {
+                element.style[property] = styles[property];
+            }
         });
-    }
-
-    createZAnims() {
-        this.animationName = `updateZ${this.id}`;
-        const keyframes = `
-        @keyframes ${this.animationName} {
-            ${0}% { z-index: ${this.startingZ} }
-            ${this.topPercent !== 0 && this.topPercent !== 100 ? `${this.topPercent}% { z-index: ${this.topZ} }` : ''}
-            ${this.botPercent !== 0 && this.botPercent !== 100 ? `${this.botPercent}% { z-index: ${this.bottomZ} }` : ''}
-            ${100}% { z-index: ${this.startingZ} }
-        }`;
-        createAnimation(keyframes);
-        this.offsetRotation.style.animation = ` anti-rotate var(--spin-time) linear infinite, ${this.animationName} var(--spin-time) ease infinite`;
     }
 }
 
@@ -167,7 +140,4 @@ function createAnimation(keyframes) {
     animHolder.innerHTML += keyframes;
 }
 
-function intToCssTime(arg) {
-    return `${arg}s`;
-}
 

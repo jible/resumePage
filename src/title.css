@@ -243,7 +243,19 @@ body {
     top: 20%;
     left: 50%;
     transform-origin: center;
-    animation: anti-rotate var(--spin-time) linear infinite ;
+    /* --phase (0-1) is set per element from its angle on the island. A negative delay starts
+       the shared depth (and sprite) animations that far into the cycle. */
+    --phase-delay: calc(var(--spin-time) * var(--phase, 0) * -1);
+    animation:
+        anti-rotate var(--spin-time) linear infinite,
+        island-depth var(--spin-time) ease infinite;
+    animation-delay: 0s, var(--phase-delay);
+}
+
+/* Front of the island at 0%/100%, back at 50%. --z-front/--z-back are set per element from its radius. */
+@keyframes island-depth {
+    0%, 100% { z-index: var(--z-front); }
+    50%      { z-index: var(--z-back); }
 }
 
 /* --- Island Element Styles --- */
