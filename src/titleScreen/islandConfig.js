@@ -1,3 +1,7 @@
+// The bridge's position. Its towers share its animation phase so they appear
+// exactly on the frames where the bridge faces the camera.
+const GGB = [58, 90];
+
 export const islandElementsInfo = [
     // Landmarks
     ['salesForce', 33, 55], 
@@ -6,7 +10,12 @@ export const islandElementsInfo = [
     ['palaceArts', 70, 30],
     ['lightHouse', 8, 13], 
     ['sutroTower', 25, 35],
-    ['ggb', 58, 90],
+    ['ggb', ...GGB],
+    // Spaced along the bridge's span. On frame 1 the island has turned ~100deg and the
+    // east tower is nearer the camera; on frame 5 the west one is. If you move them,
+    // keep A on the tower that is in front on frame 1.
+    ['ggbTowerB', 52, 91, { phaseFrom: GGB }],
+    ['ggbTowerA', 64, 89, { phaseFrom: GGB }],
     // ['bofa', 45, 60],
 
     // Buildings

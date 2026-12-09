@@ -63,5 +63,5 @@ document.addEventListener('visibilitychange', () =>{
 
 
 function setUpIslandElements() {
-    return islandElementsInfo.map(([type, left, top]) => new IslandElement(type, left, top));
+    return islandElementsInfo.map(([type, left, top, options]) => new IslandElement(type, left, top, options));
 }

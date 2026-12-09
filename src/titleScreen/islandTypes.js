@@ -79,8 +79,28 @@ const ELEMENT_CONFIG = {
             offset: ["-50%", "-100%"]
         },
         {
+            // During the two front-facing frames (null) the bridge hides itself and the
+            // two ggbTower elements beside it show ggbFront instead, reading as two towers.
             name: 'ggb',
-            src: ["images/titleScreen/buildings/ggbAngle2.png", "images/titleScreen/buildings/ggbFront.png","images/titleScreen/buildings/ggbAngle1.png", "images/titleScreen/buildings/ggbSide.png","images/titleScreen/buildings/ggbAngle2.png", "images/titleScreen/buildings/ggbFront.png", "images/titleScreen/buildings/ggbAngle1.png",  "images/titleScreen/buildings/ggbSide.png"],
+            src: ["images/titleScreen/buildings/ggbAngle2.png", null, "images/titleScreen/buildings/ggbAngle1.png", "images/titleScreen/buildings/ggbSide.png", "images/titleScreen/buildings/ggbAngle2.png", null, "images/titleScreen/buildings/ggbAngle1.png", "images/titleScreen/buildings/ggbSide.png"],
+            nativePx: 100,
+            offset: ["-50%", "-100%"],
+            animation: 'rotate'
+        },
+        {
+            // The two towers that stand in for the bridge on its front-facing frames.
+            // Only the tower nearer the camera is drawn: A on frame 1, B on frame 5 (half
+            // a turn later, when the other one has swung round to the front). Place them
+            // with phaseFrom set to the ggb's position so their frames line up with it.
+            name: 'ggbTowerA',
+            src: [null, "images/titleScreen/buildings/ggbFront.png", null, null, null, null, null, null],
+            nativePx: 100,
+            offset: ["-50%", "-100%"],
+            animation: 'rotate'
+        },
+        {
+            name: 'ggbTowerB',
+            src: [null, null, null, null, null, "images/titleScreen/buildings/ggbFront.png", null, null],
             nativePx: 100,
             offset: ["-50%", "-100%"],
             animation: 'rotate'

@@ -246,6 +246,7 @@ body {
     /* --phase (0-1) is set per element from its angle on the island. A negative delay starts
        the shared depth (and sprite) animations that far into the cycle. */
     --phase-delay: calc(var(--spin-time) * var(--phase, 0) * -1);
+    --sprite-phase-delay: calc(var(--spin-time) * var(--sprite-phase, var(--phase, 0)) * -1);
     animation:
         anti-rotate var(--spin-time) linear infinite,
         island-depth var(--spin-time) ease infinite;
