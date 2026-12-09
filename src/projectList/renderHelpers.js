@@ -47,13 +47,34 @@ export function BuildSkillChipsHtml(skills, max = Infinity){
     return list.slice(0, max).map((skill) => `<span class="skill-chip">${skill}</span>`).join('');
 }
 
-// The main media for a project: a dedicated video if it has one, otherwise the best thing available so
-// there is always something to show. `extraVideoField` names a project field checked first (for
-// example `previewVideo`, a clip cut to a different size for the landing page).
-export function PickMainMedia(project, extraVideoField){
-    let highlights = Object.values(project.highlights || {});
+// Files with these extensions are shown as pictures; anything else (a local video or a YouTube link)
+// is played as a video
+const ImageExtensions = /\.(png|jpe?g|gif|webp|avif|svg|bmp)$/i;
+
+// Turns one media path into { picture } or { video }, decided by its file extension. Used for the
+// `banner` and `preview` project fields and the highlight `media` field, which take either.
+export function MediaFromPath(path){
+    if (!path) return {};
+    let file = path.split(/[?#]/)[0];
+    return ImageExtensions.test(file) ? { picture: path } : { video: path };
+}
+
+// A highlight's media: its `media` field, or the older separate `video`/`picture` fields
+export function HighlightMedia(highlight){
+    let media = highlight.media ? MediaFromPath(highlight.media) : { video: highlight.video, picture: highlight.picture };
+    return { ...media, portrait: highlight.portrait };
+}
+
+// The main media for a project: its `banner` (an image or a video) if it has one, otherwise the best
+// thing available so there is always something to show. `extraField` names a project field checked
+// first (the landing page passes `preview`, a picture or a clip cut to a different size for it).
+// The older `mainVideo`, `previewVideo`, `video` and `picture` fields still work.
+export function PickMainMedia(project, extraField){
+    let highlights = Object.values(project.highlights || {}).map(HighlightMedia);
     let candidates = [
-        extraVideoField ? { video: project[extraVideoField] } : null,
+        extraField ? MediaFromPath(project[extraField]) : null,
+        extraField === 'preview' ? { video: project.previewVideo } : null,
+        MediaFromPath(project.banner),
         { video: project.mainVideo },
         { video: project.video },
         { picture: project.picture },

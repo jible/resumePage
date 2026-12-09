@@ -24,33 +24,24 @@ fetch(PROJECTS_JSON_PATH)
     .then((data) => RenderProjects(data))
     .catch((error) => console.error('Error loading JSON:', error));
 
-// A big preview of the focused project, above a row of cartridges. Hovering (or tabbing to) a
-// cartridge focuses it and the preview shows that project; on touch the first tap focuses it. Clicking
-// a focused cartridge, or the preview, opens the project's page, which renders it by id.
+// Projects with `"tier": "featured"` in projects.json get their own row above the preview; every other
+// project is a smaller cartridge beside it (see BuildStage).
+const FeaturedTier = 'featured';
+// Each side grid is this many cartridges wide, and at least this many tall. It gets taller when a side
+// has too many cartridges to leave about a third of the cells empty.
+const SideColumns = 2;
+const SideMinRows = 3;
+
+// Featured cartridges above a big preview of the focused project, with the rest beside it. Hovering (or
+// tabbing to) a cartridge focuses it and the preview shows that project; on touch the first tap focuses it.
+// Clicking a focused cartridge, or the preview, opens the project's page, which renders it by id.
 function RenderProjects(data){
     let preview = BuildPreview();
-    let list = document.createElement('div');
-    list.className = 'save-list';
-    data.forEach((project, index) => {
-        let slot = document.createElement('a');
-        slot.className = 'save-slot';
-        slot.href = ProjectUrl(project);
-        slot.setAttribute('aria-label', project.name);
-        slot.innerHTML = `
-            <div class="cart-face cart-front">
-                ${BuildWindowHtml(project)}
-            </div>
-            <div class="cart-face cart-back">
-                <img class="cart-back__image" src="${CARTRIDGE_BACK_IMAGE}" alt="">
-            </div>
-            <img class="cart-side" src="${CARTRIDGE_SIDE_IMAGE}" alt="">`;
-        list.appendChild(slot);
-        cartridges.push(new Cartridge(slot, index, project));
-    });
-    // Small screens fit every cartridge in one row; the styles divide the row by this count
-    list.style.setProperty('--cart-count', data.length);
-    ProjectsSection.appendChild(preview.element);
-    ProjectsSection.appendChild(list);
+    let featured = data.filter((project) => project.tier === FeaturedTier);
+    let others = data.filter((project) => project.tier !== FeaturedTier);
+
+    if (featured.length) ProjectsSection.appendChild(BuildFeaturedShelf(featured));
+    ProjectsSection.appendChild(BuildStage(preview.element, others));
     showPreview = preview.Show;
     if (!ReducedMotion) requestAnimationFrame(Tick);
 
@@ -62,6 +53,86 @@ function RenderProjects(data){
     } else {
         window.addEventListener('animations-ready', () => FocusCartridge(cartridges[0]), { once: true });
     }
+}
+
+// The labeled row of featured cartridges
+function BuildFeaturedShelf(projects){
+    let element = document.createElement('section');
+    element.className = 'save-shelf save-shelf--featured';
+    element.innerHTML = `<h3 class="save-shelf__label">Featured</h3>`;
+    let list = document.createElement('div');
+    list.className = 'save-list';
+    projects.forEach((project) => list.appendChild(BuildCartridge(project)));
+    // Small screens fit the cartridges in one row; the styles divide the row by this count
+    list.style.setProperty('--cart-count', projects.length);
+    element.appendChild(list);
+    return element;
+}
+
+// The preview with the other projects split between a grid on its left and one on its right, each
+// cartridge in a random cell (so the layout changes on every visit). On narrower screens the styles
+// drop the grids and line the cartridges up in one row under the preview instead.
+function BuildStage(previewElement, projects){
+    let stage = document.createElement('section');
+    stage.className = 'project-stage';
+    stage.style.setProperty('--cart-count', projects.length);
+
+    let shuffled = Shuffle([...projects]);
+    let leftCount = Math.ceil(shuffled.length / 2);
+    let left = BuildSideGrid('left', shuffled.slice(0, leftCount));
+    let right = BuildSideGrid('right', shuffled.slice(leftCount));
+
+    let label = document.createElement('h3');
+    label.className = 'save-shelf__label project-stage__label';
+    label.textContent = 'More Projects';
+
+    stage.append(left, previewElement, right);
+    if (projects.length) stage.appendChild(label);
+    return stage;
+}
+
+function BuildSideGrid(side, projects){
+    let grid = document.createElement('div');
+    grid.className = `save-side save-side--${side}`;
+    let rows = Math.max(SideMinRows, Math.ceil(projects.length * 1.5 / SideColumns));
+    grid.style.setProperty('--side-rows', rows);
+    grid.style.setProperty('--side-columns', SideColumns);
+
+    let cells = Shuffle([...Array(rows * SideColumns).keys()]);
+    projects.forEach((project, i) => {
+        let slot = BuildCartridge(project);
+        slot.style.gridRow = Math.floor(cells[i] / SideColumns) + 1;
+        slot.style.gridColumn = (cells[i] % SideColumns) + 1;
+        grid.appendChild(slot);
+    });
+    return grid;
+}
+
+function BuildCartridge(project){
+    let slot = document.createElement('a');
+    slot.className = 'save-slot';
+    slot.href = ProjectUrl(project);
+    slot.setAttribute('aria-label', project.name);
+    slot.innerHTML = `
+        <div class="cart-face cart-front">
+            ${BuildWindowHtml(project)}
+        </div>
+        <div class="cart-face cart-back">
+            <img class="cart-back__image" src="${CARTRIDGE_BACK_IMAGE}" alt="">
+        </div>
+        <img class="cart-side" src="${CARTRIDGE_SIDE_IMAGE}" alt="">`;
+    // Numbered across every cartridge on the page, so the spin and bob stagger runs through all of them
+    cartridges.push(new Cartridge(slot, cartridges.length, project));
+    return slot;
+}
+
+// Fisher-Yates, in place
+function Shuffle(array){
+    for (let i = array.length - 1; i > 0; i--){
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
 }
 
 function ProjectUrl(project){
@@ -125,7 +196,7 @@ function BuildPreview(){
 
         // Fade the picture out, swap in the new one, and fade back in once it has loaded
         media.classList.add('is-switching');
-        let source = PickMainMedia(project, 'previewVideo');
+        let source = PickMainMedia(project, 'preview');
         let isVideo = source.video && !GetYoutubeEmbedUrl(source.video);
         let ready = () => {
             if (current !== token) return;
@@ -143,6 +214,8 @@ function BuildPreview(){
             image.hidden = false;
             image.onload = ready;
             image.src = source.picture || project.titleImage || project.splashGif;
+            // Showing the same picture again fires no load event, so fade it straight back in
+            if (image.complete && image.naturalWidth) ready();
         }
     }
     return { element: wrapper, Show };

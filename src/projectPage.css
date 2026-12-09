@@ -65,6 +65,10 @@ body.project-page{
     height: 100%;
     object-fit: cover;
 }
+/* A picture banner (usually a screenshot) is shown whole, like in the project select preview, on the
+   project's theme colors, instead of being cropped to fill the width */
+.pd-hero:has(.pd-image){ background: linear-gradient(to bottom, var(--pd-bg-top), var(--pd-bg-bottom)); }
+.pd-hero .pd-image{ object-fit: contain; }
 .pd-hero .pd-embed{
     display: block;
     width: 100%;

@@ -157,6 +157,76 @@ PROJECT SELECT TILES (index)
 }
 
 /* ----------------------------------------
+FEATURED ROW AND THE STAGE AROUND THE PREVIEW
+Featured cartridges sit in a labeled row above the preview (see RenderProjects in listProjects.js). The
+rest are smaller: on wide screens they are scattered over a grid either side of the preview, and on
+narrower ones they line up in a row under it.
+------------------------------------------- */
+.save-shelf{
+    position: relative;
+    z-index: 1;
+    width: min(900px, 92%);
+    margin: 28px auto 0;
+}
+.save-shelf__label{
+    margin: 0;
+    text-align: center;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 1rem;
+    color: #ffcd3c;
+    text-shadow: 2px 2px #333;
+}
+.save-shelf .save-list{ padding: 24px 0 28px; }
+
+.project-stage{
+    position: relative;
+    z-index: 1;
+    width: min(900px, 92%);
+    margin: 0 auto;
+    padding-bottom: 8%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px 16px;
+    --cart-gap: 16px;
+    /* 96px is 1.5x the art, so a few pixel rows come out a little uneven; 128px on wide screens is a clean 2x */
+    --side-cart: 96px;
+}
+.project-stage .save-slot{ --cart-size: var(--side-cart); }
+/* Narrow layout: the side grids get out of the way and their cartridges join the stage's row */
+.save-side{ display: contents; }
+.project-stage .project-preview-wrap{ order: -2; flex-basis: 100%; width: 100%; }
+.project-stage__label{ order: -1; flex-basis: 100%; margin-top: 8px; color: #00ffcc; font-size: 0.7rem; }
+
+@media (min-width: 1500px){
+    .project-stage{ --side-cart: 128px; }
+}
+
+/* Wide layout: left grid, preview, right grid */
+@media (min-width: 1100px){
+    .project-stage{
+        display: grid;
+        width: 100%;
+        padding: 0 2% 8%;
+        box-sizing: border-box;
+        --side-width: calc(2 * var(--side-cart) + 3 * var(--cart-gap));
+        grid-template-columns: minmax(var(--side-width), 1fr) minmax(0, 900px) minmax(var(--side-width), 1fr);
+        align-items: center;
+        gap: 0;
+    }
+    .project-stage .project-preview-wrap{ order: 0; }
+    .project-stage__label{ display: none; }
+    .save-side{
+        display: grid;
+        grid-template-columns: repeat(var(--side-columns), var(--side-cart));
+        grid-template-rows: repeat(var(--side-rows), var(--side-cart));
+        gap: var(--cart-gap);
+        justify-content: center;
+        align-content: center;
+    }
+}
+
+/* ----------------------------------------
 PREVIEW OF THE FOCUSED PROJECT
 ------------------------------------------- */
 .project-preview-wrap{
@@ -194,6 +264,9 @@ PREVIEW OF THE FOCUSED PROJECT
     height: 100%;
     object-fit: cover;
 }
+/* Only one of the two shows at a time; the display: block above would otherwise override `hidden` */
+.project-preview__video[hidden],
+.project-preview__image[hidden]{ display: none; }
 /* Logos and other non-footage pictures should not be cropped */
 .project-preview__image{ object-fit: contain; image-rendering: auto; }
 
@@ -266,4 +339,8 @@ Every cartridge is squeezed into one row (however small that makes them) instead
         flex: none;
         width: calc((100% - var(--cart-gap) * (var(--cart-count) - 1)) / var(--cart-count));
     }
+    .save-shelf{ margin-top: 20px; }
+    .save-shelf__label{ font-size: 0.65rem; }
+    .project-stage{ gap: 16px 4px; --cart-gap: 4px; }
+    .project-stage__label{ font-size: 0.65rem; }
 }

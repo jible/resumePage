@@ -1,4 +1,4 @@
-import { PROJECTS_JSON_PATH, BuildParagraphsHtml, BuildSkillChipsHtml, GetYoutubeEmbedUrl, PickMainMedia } from './renderHelpers.js';
+import { PROJECTS_JSON_PATH, BuildParagraphsHtml, BuildSkillChipsHtml, GetYoutubeEmbedUrl, PickMainMedia, HighlightMedia } from './renderHelpers.js';
 
 const Container = document.getElementById("project-detail");
 const projectId = new URLSearchParams(window.location.search).get('id');
@@ -111,7 +111,7 @@ function BuildLinksHtml(links){
 }
 
 function BuildHighlightHtml(title, highlight, i){
-    let media = BuildMediaHtml(highlight, title, false);
+    let media = BuildMediaHtml(HighlightMedia(highlight), title, false);
     return `
     <article class="pd-highlight${media ? ' pd-highlight--media' : ''}">
         <div class="pd-highlight__text">
