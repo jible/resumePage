@@ -2,6 +2,7 @@
     {
         "id": "hard-to-convey",
         "tier": "featured",
+        "banner": "images/sampleGames/hardToConvey/HTC%20Gameplay.mp4",
         "splashGif": "images/placeholder.gif",
         "tagline": "3D conveyor-belt puzzle game",
         "role": "Systems & Tools Engineer",
@@ -41,10 +42,10 @@
                 "text":[
                     "After completing the play scene refactor, I was in charge of designing and implementing the undo and redo feature for the play scene, so players could more easily edit the puzzle board state. This proved to be an easy task after my refactor. I added a property to each play scene state to flag if it was an undo/redo action. For example, pressing the play button does not modify the world state, so it is not flagged as an undo/redo action, but drawing conveyor belts does. If a state is flagged as an action, the state machine notifies the Event Stack (undo/redo system) to serialize the board state at the start of the event and at the end of the event. Then the tiles that changed are pushed to the event stack. When the action is undone, its event is popped off the Event Stack (and pushed to the redo stack) and it sets the tiles that were changed to their original state. If the action is redone, it's popped off the redo stack and back onto the undo stack. And its modified state is applied."
                 ],
-                "media" :"./images/sampleGames/hardToConveyUndoRedo.mp4"
+                "media" :"./images/sampleGames/hardToConvey/hardToConveyUndoRedo.mp4"
             },
             "A* Path Maker" : {
-                "media":"images/sampleGames/hardToConveyAStar.mp4",
+                "media":"images/sampleGames/hardToConvey/hardToConveyAStar.mp4",
                 "text" :["I proposed a smart conveyor belt placing mode that uses A* path finding to draw the shortest uninterrupted line between where the player started drawing and their current mouse position. After getting approval from my team lead, I prototyped and implemented it. I added several quality of life features, like drawing to the closest accessible tile if the mouse wasn't on a valid tile."]
             },
             "Smart Conveyor Belt Drawing": {
@@ -56,7 +57,7 @@
                     "The more interesting change was making the drawing automatically path around obstacles. I detect when a player drags over a populated tile and then onto an unpopulated one, and reroute the belt around the obstacle using my A* algorithm.",
                     "This felt like such a clever design that our team made a short about it, which you can watch here."
                 ],
-                "media": "images/sampleGames/hardToConveySmartConveyor.mp4",
+                "media": "images/sampleGames/hardToConvey/hardToConveySmartConveyor.mp4",
                 "portrait": true
             },
             "Level Exchange (Steam Workshop)": {
@@ -134,7 +135,7 @@
     {
         "id": "juxtopposed",
         "tier": "featured",
-        "banner": "images/sampleGames/Juxtopposed%20Gameplay.mp4",
+        "banner": "images/sampleGames/juxtopposed/Juxtopposed%20Gameplay.mp4",
         "splashGif": "images/placeholder.gif",
         "tagline": "2D fighting game with rollback netcode",
         "role": "Solo developer",
@@ -185,7 +186,7 @@
                     "I could not afford a matchmaking server, so I started with port forwarding—an old internet technique where the host player makes a lobby and the game prints the port and IP it is hosting the game on. Then you give that information to the joining player, for them to input on their machine, so they can find and join the lobby. It would send all messages in the form of a byte array, where the first byte represents what type of message it is and the rest of the bytes are the data. For instance, to send an input, the first byte would be 0 (0000) and the next 3 bytes would be the input data.",
                     "You can find the network manager <a href=\"https://github.com/jible/Platform-fighter/blob/main/platform-fighter/components/Globals/NetworkManager.cs\" target=\"_blank\">here</a>."
                 ],
-                "media": "images/sampleGames/overview/juxtopposed.mp4"
+                "media": "images/sampleGames/juxtopposed/juxtopposedOverview.mp4"
             },
             "Bitwise Input Packets": {
                 "text" : [
@@ -207,21 +208,21 @@
                     "After iterating on it a couple of times, I found it was easiest to make it an animation editor too. The user can break the animation for a given state into phases, each with its own properties. My familiarity with fighting games made it easy to figure out what needed to be easy to tweak. Moves generally break down into startup, active frames, and end lag, so I split most moves into those three phases and used the phase system to make tuning a move much easier.",
                     "You can watch <a href= \"https://www.youtube.com/watch?v=umgpTLa830k\" target =\"_blank\">this video</a> and <a href= \"https://youtu.be/azvl7-OCtQY\" target =\"_blank\">this video</a> to see how my hitbox editor works."
                 ],
-                "media": "images/sampleGames/Juxtopposed%20hitbox%20editor%20demo.mp4"
+                "media": "images/sampleGames/juxtopposed/Juxtopposed%20hitbox%20editor%20demo.mp4"
             },
             "Property Editor": {
                 "text": [
                     "Tuning how a character feels takes a lot of small changes, and recompiling for each one slows prototyping to a crawl. So I made a property editor: a running scene where you play the character while a side panel edits their ground movement, air movement, jump, and combat values in real time. Every change takes effect on the next tick, so you can adjust a value and immediately feel the difference. You can type values in or drag across a property's name to scrub it, and when it feels right, saving writes the values back to the character's file.",
                     "You can view the property editor <a href=\"https://github.com/jible/Platform-fighter/blob/main/platform-fighter/scenes/property_editor/PropertyEditor.cs\" target=\"_blank\">here</a>."
                 ],
-                "media": "images/sampleGames/Juxtopposed%20PropEditor.mp4"
+                "media": "images/sampleGames/juxtopposed/Juxtopposed%20PropEditor.mp4"
             }
         }
     },
     {
         "id": "colony-19",
         "tier": "other",
-        "banner": "images/sampleGames/overview/colony-19.mp4",
+        "banner": "images/sampleGames/colony19/colony19Overview.mp4",
         "splashGif": "images/placeholder.gif",
         "tagline": "VR horror climbing game",
         "role": "Enemy AI Programmer",
@@ -253,7 +254,7 @@
                 "text": [
                     "I set up the state machine and NavMesh pathfinding for the enemy that lives in the vent area. The tight, twisting vents made this the trickiest part. It took a fair amount of testing and tinkering to bake the NavMesh correctly so the enemy wouldn't get stuck on corners as it patrolled the vents."
                 ],
-                "media": "images/sampleGames/colony19Enemy.mp4"
+                "media": "images/sampleGames/colony19/colony19Enemy.mp4"
             }
         }
     },
@@ -295,7 +296,7 @@
             "text" : [
                 "I made the player controller, using a state machine. My design for the player took inspiration from the game Core Keeper. The biggest feature we drew from Core Keeper was the player facing the direction of the mouse instead of which way they were going. This allowed for more advanced combat. The player was designed with animations for each action in each direction. One challenge I gave myself was connecting the directions to the state since some interactions required that they depend on each other. Each state has several properties, including lock direction, which prevents the player from changing direction. We use it in the attack state to give the attack a more focused feel."
             ],
-            "media" : "./images/sampleGames/castInFlameGameplay1.mp4"
+            "media" : "./images/sampleGames/castInFlame/castInFlameGameplay1.mp4"
           }
           ,
           "World Generation": {
@@ -303,7 +304,7 @@
                 "I iterated on the world generation several times before settling on the final design. I took the opportunity to prototype the tile-based world generation in a different class. I spent one week looking into Perlin-noise and other popular world generation techniques. You can find the prototype for the world generation <a href= \"https://jible.github.io/world-gen-prototype/\" target =\"_blank\">here</a> and the source code <a href= \"https://github.com/jible/world-gen-prototype\" target =\"_blank\">here</a>.",
                 "This was strictly made for prototyping so the user interface was not polished. Before we reeled in the scope of the project, we planned to do 9 levels: one for each circle of Hell. So, I used different generation techniques that would suit each level and experimented with different color palettes. For the project, we ended up using the generation technique made for the lust circle, which is a simple random walk generation. It made the most interesting layout that suited our gameplay best."
             ],
-            "media" : "./images/sampleGames/castinFlameGeneration.mp4"
+            "media" : "./images/sampleGames/castInFlame/castinFlameGeneration.mp4"
           }
         }
     },
@@ -343,7 +344,7 @@
                     "While working on this project, I learned how to use Unity coroutines. Coroutines are functions that take place over multiple game frames. In this case, when the player made an input, I would start a coroutine for moving the boat in the input direction (after checking that it would not move the boat out of bounds). Every frame, the coroutine would move the boat closer to its destination until the boat reached the destination, where it would terminate itself.",
                     "I was particularly proud that the player could input in a different direction while the boat moved between lanes, and it would cancel the current coroutine and start a new one, moving in the newly inputted direction. Notice how the boat changes directions mid lane change in the video."
                 ],
-                "media": "./images/sampleGames/TailDog.mp4"
+                "media": "./images/sampleGames/tailOfTwoTides/TailDog.mp4"
             }
         }
         
@@ -351,8 +352,8 @@
         {
             "id": "tale-of-zelmore",
             "tier": "other",
-            "banner": "images/sampleGames/banner/tale-of-zelmore.mp4",
-            "preview": "images/sampleGames/overview/tale-of-zelmore.mp4",
+            "banner": "images/sampleGames/taleOfZelmore/taleOfZelmoreBanner.mp4",
+            "preview": "images/sampleGames/taleOfZelmore/taleOfZelmoreOverview.mp4",
             "splashGif": "images/placeholder.gif",
             "tagline": "2-Player Fighting Game in Phaser",
             "role": "Gameplay Programmer & Pixel Artist",
@@ -403,7 +404,7 @@
         {
             "id": "pixelation-tool",
             "tier": "other",
-            "banner": "images/sampleGames/overview/pixelation-tool.mp4",
+            "banner": "images/sampleGames/pixelationTool/pixelationToolOverview.mp4",
             "splashGif": "images/placeholder.gif",
             "tagline": "Image pixelation and palette tool",
             "role": "Solo developer",
